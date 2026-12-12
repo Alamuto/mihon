@@ -25,6 +25,7 @@ import eu.kanade.tachiyomi.util.editCover
 import eu.kanade.tachiyomi.util.system.getBitmapOrNull
 import eu.kanade.tachiyomi.util.system.startActivityOrToast
 import eu.kanade.tachiyomi.util.system.toShareIntent
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -76,6 +77,7 @@ class MangaCoverViewModel(
                     withDismissAction = true,
                 )
             } catch (e: Throwable) {
+                if (e is CancellationException) throw e
                 logcat(LogPriority.ERROR, e)
                 snackbarHostState.showSnackbar(
                     context.stringResource(MR.strings.error_saving_cover),
@@ -93,6 +95,7 @@ class MangaCoverViewModel(
                     context.startActivityOrToast(uri.toShareIntent(context))
                 }
             } catch (e: Throwable) {
+                if (e is CancellationException) throw e
                 logcat(LogPriority.ERROR, e)
                 snackbarHostState.showSnackbar(
                     context.stringResource(MR.strings.error_sharing_cover),
@@ -144,6 +147,7 @@ class MangaCoverViewModel(
                     manga.editCover(coverManager, it, updateManga, coverCache)
                     notifyCoverUpdated(context)
                 } catch (e: Exception) {
+                    if (e is CancellationException) throw e
                     notifyFailedCoverUpdate(context, e)
                 }
             }
@@ -157,6 +161,7 @@ class MangaCoverViewModel(
                 updateManga.awaitUpdateCoverLastModified(mangaId)
                 notifyCoverUpdated(context)
             } catch (e: Exception) {
+                if (e is CancellationException) throw e
                 notifyFailedCoverUpdate(context, e)
             }
         }

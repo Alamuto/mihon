@@ -5,6 +5,7 @@ import eu.kanade.domain.track.model.toDbTrack
 import eu.kanade.domain.track.model.toDomainTrack
 import eu.kanade.tachiyomi.data.track.EnhancedTracker
 import eu.kanade.tachiyomi.data.track.Tracker
+import kotlinx.coroutines.CancellationException
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
@@ -49,6 +50,7 @@ class SyncChapterProgressWithTrack(
             updateChapter.awaitAll(chapterUpdates)
             upsertTrack.await(updatedTrack.toDomainTrack(idRequired = false)!!)
         } catch (e: Throwable) {
+            if (e is CancellationException) throw e
             logcat(LogPriority.WARN, e)
         }
     }

@@ -8,6 +8,7 @@ import eu.kanade.tachiyomi.data.track.EnhancedTracker
 import eu.kanade.tachiyomi.data.track.Tracker
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.source.Source
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
@@ -89,6 +90,7 @@ class AddTracks(
                         )
                     }
                 } catch (e: Exception) {
+                    if (e is CancellationException) throw e
                     logcat(
                         LogPriority.WARN,
                         e,
