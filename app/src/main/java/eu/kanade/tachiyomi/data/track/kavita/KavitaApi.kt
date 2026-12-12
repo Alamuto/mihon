@@ -12,6 +12,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import logcat.LogPriority
 import okhttp3.Dns
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.RequestBody.Companion.toRequestBody
 import tachiyomi.core.common.util.system.logcat
@@ -41,10 +42,11 @@ class KavitaApi(
      * Saves the token in the var jwtToken
      */
     fun getNewToken(apiUrl: String, apiKey: String): String? {
-        val request = POST(
-            "$apiUrl/Plugin/authenticate?apiKey=$apiKey&pluginName=Tachiyomi-Kavita",
-            body = EMPTY_JSON_BODY,
-        )
+        val url = "$apiUrl/Plugin/authenticate".toHttpUrl().newBuilder()
+            .addQueryParameter("apiKey", apiKey)
+            .addQueryParameter("pluginName", "Tachiyomi-Kavita")
+            .build()
+        val request = POST(url.toString(), body = EMPTY_JSON_BODY)
         try {
             with(json) {
                 client.newCall(request).execute().use {

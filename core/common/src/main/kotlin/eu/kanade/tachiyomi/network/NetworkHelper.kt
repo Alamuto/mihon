@@ -49,6 +49,7 @@ class NetworkHelper(
                     redactHeader("Auth")
                     redactHeader("Cookie")
                     redactHeader("Set-Cookie")
+                    redactQueryParams("apiKey")
                 }
             }
             builder.addNetworkInterceptor(httpLoggingInterceptor)
