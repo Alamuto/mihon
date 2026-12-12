@@ -12,6 +12,8 @@ class MyAnimeListInterceptor(
     private val json: Json,
 ) : Interceptor {
 
+    // Written on logout and refresh while other requests read it
+    @Volatile
     private var oauth: MALOAuth? = myanimelist.loadOAuth()
     private val tokenExpired get() = myanimelist.getIfAuthExpired()
 
@@ -21,17 +23,13 @@ class MyAnimeListInterceptor(
         }
         val originalRequest = chain.request()
 
-        if (oauth?.isExpired() == true) {
-            val _ = refreshToken(chain)
-        }
-
-        if (oauth == null) {
-            throw IOException("MAL: User is not authenticated")
-        }
+        val currentOAuth = oauth
+            ?.let { if (it.isExpired()) refreshToken(chain) else it }
+            ?: throw IOException("MAL: User is not authenticated")
 
         // Add the authorization header to the original request
         val authRequest = originalRequest.newBuilder()
-            .addHeader("Authorization", "Bearer ${oauth!!.accessToken}")
+            .addHeader("Authorization", "Bearer ${currentOAuth.accessToken}")
             // TODO(antsy): Add back custom user agent when they stop blocking us for no apparent reason
             // .header("User-Agent", "Mihon v${BuildConfig.VERSION_NAME} (${BuildConfig.APPLICATION_ID})")
             .build()
@@ -50,15 +48,17 @@ class MyAnimeListInterceptor(
 
     private fun refreshToken(chain: Interceptor.Chain): MALOAuth = synchronized(this) {
         if (tokenExpired) throw MALTokenExpired()
-        oauth?.takeUnless { it.isExpired() }?.let { return@synchronized it }
+        val storedOAuth = oauth ?: throw IOException("MAL: User is not authenticated")
+        if (!storedOAuth.isExpired()) return@synchronized storedOAuth
 
         val response = try {
-            chain.proceed(MyAnimeListApi.refreshTokenRequest(oauth!!))
+            chain.proceed(MyAnimeListApi.refreshTokenRequest(storedOAuth))
         } catch (_: Throwable) {
             throw MALTokenRefreshFailed()
         }
 
         if (response.code == 401) {
+            response.close()
             myanimelist.setAuthExpired()
             throw MALTokenExpired()
         }
