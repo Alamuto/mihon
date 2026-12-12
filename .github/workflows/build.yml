@@ -51,6 +51,9 @@ jobs:
         id: unit_tests
         run: ./gradlew testDebugUnitTest
 
+      - name: Run lint
+        run: ./gradlew lint
+
       - name: Verify SQLDelight migrations
         run: ./gradlew verifySqlDelightMigration
 
