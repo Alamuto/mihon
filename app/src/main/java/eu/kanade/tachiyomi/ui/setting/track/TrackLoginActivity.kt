@@ -27,8 +27,15 @@ class TrackLoginActivity : BaseOAuthLoginActivity() {
             }
             .orEmpty()
 
+        val host = uri.host
+        if (host == null || !trackPreferences.pendingOAuthLogin.consume(host)) {
+            logcat(LogPriority.WARN) { "Ignored a tracker login callback that no login in the app started" }
+            returnToSettings()
+            return
+        }
+
         lifecycleScope.launch {
-            when (uri.host) {
+            when (host) {
                 "anilist-auth" -> handleAniList(data["access_token"])
                 "comick-auth" -> handleComick(data["code"], data["state"])
                 "bangumi-auth" -> handleBangumi(data["code"])
@@ -44,16 +51,12 @@ class TrackLoginActivity : BaseOAuthLoginActivity() {
     private suspend fun handleAniList(accessToken: String?) {
         if (accessToken != null) {
             trackerManager.aniList.login(accessToken)
-        } else {
-            trackerManager.aniList.logout()
         }
     }
 
     private suspend fun handleBangumi(code: String?) {
         if (code != null) {
             trackerManager.bangumi.login(code)
-        } else {
-            trackerManager.bangumi.logout()
         }
     }
 
@@ -75,8 +78,6 @@ class TrackLoginActivity : BaseOAuthLoginActivity() {
                 }
                 return
             }
-        } else {
-            trackerManager.comick.logout()
         }
     }
 
@@ -91,32 +92,24 @@ class TrackLoginActivity : BaseOAuthLoginActivity() {
                 return
             }
             trackerManager.mangaBaka.login(code)
-        } else {
-            trackerManager.mangaBaka.logout()
         }
     }
 
     private suspend fun handleMyAnimeList(code: String?) {
         if (code != null) {
             trackerManager.myAnimeList.login(code)
-        } else {
-            trackerManager.myAnimeList.logout()
         }
     }
 
     private suspend fun handleShikimori(code: String?) {
         if (code != null) {
             trackerManager.shikimori.login(code)
-        } else {
-            trackerManager.shikimori.logout()
         }
     }
 
     private suspend fun handleHikka(reference: String?) {
         if (reference != null) {
             trackerManager.hikka.login(reference)
-        } else {
-            trackerManager.hikka.logout()
         }
     }
 }

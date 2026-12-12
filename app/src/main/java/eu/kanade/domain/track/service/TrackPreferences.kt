@@ -44,6 +44,10 @@ class TrackPreferences(
         trackAuthExpired(tracker).set(false)
     }
 
+    val pendingOAuthLogin = PendingOAuthLogin(
+        preferenceStore.getString(Preference.appStateKey("pending_oauth_login"), ""),
+    )
+
     fun trackToken(tracker: Tracker) = preferenceStore.getString(Preference.privateKey("track_token_${tracker.id}"), "")
 
     val anilistScoreType: Preference<String> = preferenceStore.getString("anilist_score_type", Anilist.POINT_10)

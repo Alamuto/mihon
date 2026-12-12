@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Bundle
 import dev.zacsweers.metro.HasMemberInjections
 import dev.zacsweers.metro.Inject
+import eu.kanade.domain.track.service.TrackPreferences
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.ui.main.MainActivity
@@ -16,6 +17,8 @@ import tachiyomi.presentation.core.screens.LoadingScreen
 abstract class BaseOAuthLoginActivity : BaseActivity() {
 
     @Inject protected lateinit var trackerManager: TrackerManager
+
+    @Inject protected lateinit var trackPreferences: TrackPreferences
 
     abstract fun handleResult(uri: Uri)
 
