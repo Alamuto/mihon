@@ -47,6 +47,8 @@ class NetworkHelper(
                 if (preferences.redactSensitiveHeaders.get()) {
                     redactHeader("Authorization")
                     redactHeader("Auth")
+                    redactHeader("Cookie")
+                    redactHeader("Set-Cookie")
                 }
             }
             builder.addNetworkInterceptor(httpLoggingInterceptor)
