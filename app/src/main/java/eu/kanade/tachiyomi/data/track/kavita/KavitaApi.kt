@@ -106,21 +106,7 @@ class KavitaApi(
                     .execute()
                     .parseAs<List<VolumeDto>>()
             }
-            var volumeNumber = 0L
-            var maxChapterNumber = 0L
-            for (volume in listVolumeDto) {
-                val volumeMaxChapter = volume.chapters
-                    .mapNotNull { it.number?.replace(",", ".")?.toFloatOrNull() }
-                    .maxOrNull()
-                    ?: continue
-                if (volumeMaxChapter == 0f) {
-                    volumeNumber++
-                } else {
-                    maxChapterNumber = maxOf(maxChapterNumber, volumeMaxChapter.toLong())
-                }
-            }
-
-            return if (maxChapterNumber > volumeNumber) maxChapterNumber else volumeNumber
+            return countTotalChapters(listVolumeDto)
         } catch (e: Exception) {
             logcat(LogPriority.WARN, e) { "Exception fetching Total Chapters. Request:$requestUrl" }
             throw e
@@ -194,4 +180,26 @@ class KavitaApi(
     companion object {
         private val EMPTY_JSON_BODY = "{}".toRequestBody(jsonMime)
     }
+}
+
+/**
+ * Counts a series' chapters from its volumes: the highest chapter number, or the number of volumes whose chapters
+ * are all numbered 0 (volumes of one file each) when there are more of those.
+ */
+internal fun countTotalChapters(volumes: List<VolumeDto>): Long {
+    var volumeNumber = 0L
+    var maxChapterNumber = 0L
+    for (volume in volumes) {
+        val volumeMaxChapter = volume.chapters
+            .mapNotNull { it.number?.replace(",", ".")?.toFloatOrNull() }
+            .maxOrNull()
+            ?: continue
+        if (volumeMaxChapter == 0f) {
+            volumeNumber++
+        } else {
+            maxChapterNumber = maxOf(maxChapterNumber, volumeMaxChapter.toLong())
+        }
+    }
+
+    return maxOf(maxChapterNumber, volumeNumber)
 }
