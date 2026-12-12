@@ -111,10 +111,18 @@ object ImageUtil {
     }
 
     /**
+     * Decodes the image without consuming [imageSource], or returns null when it can't be decoded, such as when it
+     * is cut short. A page that can't be split or rotated is then shown as it is.
+     */
+    private fun decodeBitmap(imageSource: BufferedSource): Bitmap? {
+        return BitmapFactory.decodeStream(imageSource.peek().inputStream())
+    }
+
+    /**
      * Extract the 'side' part from [BufferedSource] and return it as [BufferedSource].
      */
     fun splitInHalf(imageSource: BufferedSource, side: Side): BufferedSource {
-        val imageBitmap = BitmapFactory.decodeStream(imageSource.inputStream())
+        val imageBitmap = decodeBitmap(imageSource) ?: return imageSource
         val height = imageBitmap.height
         val width = imageBitmap.width
 
@@ -128,18 +136,23 @@ object ImageUtil {
         half.applyCanvas {
             drawBitmap(imageBitmap, part, singlePage, null)
         }
+        imageBitmap.recycle()
         val output = Buffer()
         half.compress(Bitmap.CompressFormat.JPEG, 100, output.outputStream())
+        half.recycle()
 
         return output
     }
 
     fun rotateImage(imageSource: BufferedSource, degrees: Float): BufferedSource {
-        val imageBitmap = BitmapFactory.decodeStream(imageSource.inputStream())
+        val imageBitmap = decodeBitmap(imageSource) ?: return imageSource
         val rotated = rotateBitMap(imageBitmap, degrees)
+        // createBitmap returns the same bitmap when there is nothing to rotate
+        if (rotated !== imageBitmap) imageBitmap.recycle()
 
         val output = Buffer()
         rotated.compress(Bitmap.CompressFormat.JPEG, 100, output.outputStream())
+        rotated.recycle()
 
         return output
     }
@@ -153,7 +166,7 @@ object ImageUtil {
      * Split the image into left and right parts, then merge them into a new image.
      */
     fun splitAndMerge(imageSource: BufferedSource, upperSide: Side): BufferedSource {
-        val imageBitmap = BitmapFactory.decodeStream(imageSource.inputStream())
+        val imageBitmap = decodeBitmap(imageSource) ?: return imageSource
         val height = imageBitmap.height
         val width = imageBitmap.width
 
@@ -174,9 +187,11 @@ object ImageUtil {
             val bottomPart = Rect(0, height, width / 2, height * 2)
             drawBitmap(imageBitmap, leftPart, bottomPart, null)
         }
+        imageBitmap.recycle()
 
         val output = Buffer()
         result.compress(Bitmap.CompressFormat.JPEG, 100, output.outputStream())
+        result.recycle()
         return output
     }
 
