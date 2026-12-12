@@ -186,7 +186,7 @@ class LocalSource(
                 // Old custom JSON format
                 // TODO: remove support for this entirely after a while
                 legacyJsonDetailsFile != null -> {
-                    json.decodeFromStream<MangaDetails>(legacyJsonDetailsFile.openInputStream()).run {
+                    legacyJsonDetailsFile.openInputStream().use { json.decodeFromStream<MangaDetails>(it) }.run {
                         title?.let { manga.title = it }
                         author?.let { manga.author = it }
                         artist?.let { manga.artist = it }
