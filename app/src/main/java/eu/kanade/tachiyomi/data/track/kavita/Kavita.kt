@@ -36,6 +36,8 @@ class Kavita(
         const val COMPLETED = 3L
     }
 
+    // Loaded by the interceptor of whichever request first needs a token
+    @Volatile
     var authentications: OAuth? = null
 
     private val interceptor by lazy { KavitaInterceptor(this) }
@@ -123,16 +125,15 @@ class Kavita(
             null
         }
 
+    @Synchronized
     fun loadOAuth(apiUrl: String) {
         val oauth = authentications ?: OAuth()
         for (id in 1..3) {
             val authentication = oauth.authentications[id - 1]
-            val sourceId by lazy {
-                val key = "kavita_$id/all/1" // Hardcoded versionID to 1
-                val bytes = MessageDigest.getInstance("MD5").digest(key.toByteArray())
-                (0..7).map { bytes[it].toLong() and 0xff shl 8 * (7 - it) }
-                    .reduce(Long::or) and Long.MAX_VALUE
-            }
+            val sourceKey = "kavita_$id/all/1" // Hardcoded versionID to 1
+            val sourceKeyHash = MessageDigest.getInstance("MD5").digest(sourceKey.toByteArray())
+            val sourceId = (0..7).map { sourceKeyHash[it].toLong() and 0xff shl 8 * (7 - it) }
+                .reduce(Long::or) and Long.MAX_VALUE
             val source = runBlocking { sourceManager.value.get(sourceId) } as? ConfigurableSource ?: continue
             val preferences = source.sourcePreferences()
 
