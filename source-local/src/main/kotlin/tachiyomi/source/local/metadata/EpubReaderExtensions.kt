@@ -3,9 +3,14 @@ package tachiyomi.source.local.metadata
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import mihon.core.archive.EpubReader
-import java.text.ParseException
-import java.text.SimpleDateFormat
-import java.util.Locale
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.OffsetDateTime
+import java.time.Year
+import java.time.YearMonth
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
 
 /**
  * Fills manga and chapter metadata using this epub file's metadata.
@@ -32,15 +37,30 @@ fun EpubReader.fillMetadata(manga: SManga, chapter: SChapter) {
         .takeIf { it.isNotEmpty() }
         ?.let { chapter.scanlators = it }
 
-    if (date != null) {
-        val dateFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ", Locale.getDefault())
+    date?.text()?.let(::parseEpubDate)?.let { chapter.date_upload = it }
+}
+
+/**
+ * Parses an epub date, which follows ISO 8601 but may leave out the time or even the month and day, into epoch
+ * milliseconds. Dates without a time are taken at the start of the day in [zone].
+ */
+internal fun parseEpubDate(text: String, zone: ZoneId = ZoneId.systemDefault()): Long? {
+    val value = text.trim()
+    val parsers = listOf<(String) -> Long>(
+        { OffsetDateTime.parse(it).toInstant().toEpochMilli() },
+        { OffsetDateTime.parse(it, OFFSET_WITHOUT_COLON).toInstant().toEpochMilli() },
+        { LocalDateTime.parse(it).atZone(zone).toInstant().toEpochMilli() },
+        { LocalDate.parse(it).atStartOfDay(zone).toInstant().toEpochMilli() },
+        { YearMonth.parse(it).atDay(1).atStartOfDay(zone).toInstant().toEpochMilli() },
+        { Year.parse(it).atDay(1).atStartOfDay(zone).toInstant().toEpochMilli() },
+    )
+    return parsers.firstNotNullOfOrNull { parse ->
         try {
-            val parsedDate = dateFormat.parse(date.text())
-            if (parsedDate != null) {
-                chapter.date_upload = parsedDate.time
-            }
-        } catch (e: ParseException) {
-            // Empty
+            parse(value)
+        } catch (_: DateTimeParseException) {
+            null
         }
     }
 }
+
+private val OFFSET_WITHOUT_COLON = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssZ")
