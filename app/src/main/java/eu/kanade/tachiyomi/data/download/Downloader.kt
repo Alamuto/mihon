@@ -689,18 +689,6 @@ class Downloader(
     }
 
     /**
-     * Checks if the file name matches a downloaded page image.
-     *
-     * @param fileName Name of the file to check
-     * @param pagePrefix Expected page prefix (e.g., "001")
-     */
-    private fun isDownloadedPageImage(fileName: String, pagePrefix: String): Boolean =
-        !fileName.endsWith(".tmp") && (
-            fileName.startsWith("$pagePrefix.") ||
-                fileName.startsWith("${pagePrefix}__001.")
-            )
-
-    /**
      * Archive the chapter pages as a CBZ.
      */
     private fun archiveChapter(
@@ -871,3 +859,13 @@ class Downloader(
 
 // Arbitrary minimum required space to start a download: 200 MB
 private const val MIN_DISK_SPACE = 200L * 1024 * 1024
+
+/**
+ * Whether [fileName] is the finished image of the page named [pagePrefix], or the first part of one split while
+ * downloading.
+ */
+internal fun isDownloadedPageImage(fileName: String, pagePrefix: String): Boolean =
+    !fileName.endsWith(".tmp") && (
+        fileName.startsWith("$pagePrefix.") ||
+            fileName.startsWith("${pagePrefix}__001.")
+        )
