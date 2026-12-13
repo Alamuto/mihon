@@ -465,7 +465,9 @@ class Downloader(
 
             download.status = Download.State.DOWNLOADING
 
-            // Start downloading images, consider we can have downloaded images already
+            // Start downloading images, consider we can have downloaded images already.
+            // Listed once, since each listing is a provider query on SAF storage.
+            val existingFiles = tmpDir.listFiles().orEmpty().toList()
             coroutineScope {
                 pageList.forEachIndexed { index, page ->
                     slots.acquire()
@@ -482,7 +484,7 @@ class Downloader(
                             }
                         }
 
-                        getOrDownloadImage(page, index + 1, download, tmpDir)
+                        getOrDownloadImage(page, index + 1, download, tmpDir, existingFiles)
                         notifier.onProgressChange(download)
                     }.invokeOnCompletion { slots.release() }
                 }
@@ -530,8 +532,15 @@ class Downloader(
      * @param pageNumber the position of the page in the chapter, from 1.
      * @param download the download of the page.
      * @param tmpDir the temporary directory of the download.
+     * @param existingFiles the files in [tmpDir] when the download started.
      */
-    private suspend fun getOrDownloadImage(page: Page, pageNumber: Int, download: Download, tmpDir: UniFile) {
+    private suspend fun getOrDownloadImage(
+        page: Page,
+        pageNumber: Int,
+        download: Download,
+        tmpDir: UniFile,
+        existingFiles: List<UniFile>,
+    ) {
         // If the image URL is empty, do nothing
         if (page.imageUrl == null) {
             return
@@ -541,7 +550,7 @@ class Downloader(
         val filename = "%0${digitCount}d".format(Locale.ENGLISH, pageNumber)
 
         // Try to find the image file
-        val imageFile = tmpDir.listFiles()?.firstOrNull {
+        val imageFile = existingFiles.firstOrNull {
             isDownloadedPageImage(it.name ?: return@firstOrNull false, filename)
         }
 
