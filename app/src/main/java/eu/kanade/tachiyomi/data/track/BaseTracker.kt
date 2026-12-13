@@ -111,6 +111,7 @@ abstract class BaseTracker(
         try {
             addTracks.bind(this, item, mangaId)
         } catch (e: Throwable) {
+            if (e is CancellationException) throw e
             withContext(Dispatchers.Main) {
                 context.toast(e.message)
             }
@@ -168,6 +169,7 @@ abstract class BaseTracker(
                 upsertTrack.await(it)
             }
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             logcat(LogPriority.ERROR, e) { "Failed to update remote track data id=$id" }
             withContext(Dispatchers.Main) {
                 context.toast(e.message)

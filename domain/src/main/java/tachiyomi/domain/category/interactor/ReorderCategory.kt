@@ -1,6 +1,7 @@
 package tachiyomi.domain.category.interactor
 
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import logcat.LogPriority
@@ -30,6 +31,7 @@ class ReorderCategory(
             categoryRepository.updateAllOrders(orderedIds = categories.map { it.id })
             Result.Success
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             logcat(LogPriority.ERROR, e)
             Result.InternalError(e)
         }

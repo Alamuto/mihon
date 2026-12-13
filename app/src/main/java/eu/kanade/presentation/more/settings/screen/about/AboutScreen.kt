@@ -33,6 +33,7 @@ import eu.kanade.tachiyomi.util.system.isFossBuildType
 import eu.kanade.tachiyomi.util.system.isNightlyBuildType
 import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.system.updaterEnabled
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -238,6 +239,7 @@ private suspend fun checkVersion(
                 }
             }
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             context.toast(e.message)
             logcat(LogPriority.ERROR, e)
         } finally {

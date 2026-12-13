@@ -13,6 +13,7 @@ import eu.kanade.tachiyomi.data.track.mangabaka.dto.MangaBakaOAuth
 import eu.kanade.tachiyomi.data.track.model.TrackSearch
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 import tachiyomi.i18n.MR
 import tachiyomi.domain.track.model.Track as DomainTrack
@@ -148,8 +149,9 @@ class MangaBaka(
             saveDisplayUsername(currentUser.nickname ?: currentUser.preferredUsername ?: currentUser.id)
             storeDefaultStatus(currentUser.libraryDefaultStatus)
             saveCredentials("user", oauth.accessToken)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
             logout()
+            if (e is CancellationException) throw e
         }
     }
 

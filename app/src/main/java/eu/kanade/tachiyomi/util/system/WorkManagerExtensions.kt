@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import logcat.LogPriority
@@ -32,6 +33,7 @@ suspend fun CoroutineWorker.setForegroundSafely() {
         setForeground(getForegroundInfo())
         delay(0.5.seconds)
     } catch (e: IllegalStateException) {
+        if (e is CancellationException) throw e
         logcat(LogPriority.ERROR, e) { "Not allowed to set foreground job" }
     }
 }

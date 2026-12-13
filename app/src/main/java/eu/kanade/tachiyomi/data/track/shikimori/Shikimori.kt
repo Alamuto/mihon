@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.data.track.DeletableTracker
 import eu.kanade.tachiyomi.data.track.TrackerDependencies
 import eu.kanade.tachiyomi.data.track.model.TrackSearch
 import eu.kanade.tachiyomi.data.track.shikimori.dto.SMOAuth
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
@@ -143,6 +144,7 @@ class Shikimori(
         } catch (e: Throwable) {
             logcat(LogPriority.ERROR, throwable = e) { "Failed to log in to Shikimori" }
             logout()
+            if (e is CancellationException) throw e
         }
     }
 

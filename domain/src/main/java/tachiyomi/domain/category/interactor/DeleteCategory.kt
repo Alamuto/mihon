@@ -1,6 +1,7 @@
 package tachiyomi.domain.category.interactor
 
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.CancellationException
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.category.model.Category
@@ -19,6 +20,7 @@ class DeleteCategory(
         try {
             categoryRepository.delete(categoryId)
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             logcat(LogPriority.ERROR, e)
             return Result.InternalError(e)
         }
@@ -50,6 +52,7 @@ class DeleteCategory(
             categoryRepository.updateAllOrders(orderedIds = orderedIds)
             Result.Success
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             logcat(LogPriority.ERROR, e)
             Result.InternalError(e)
         }

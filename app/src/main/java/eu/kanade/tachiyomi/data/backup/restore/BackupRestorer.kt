@@ -18,6 +18,7 @@ import eu.kanade.tachiyomi.data.backup.restore.restorers.MangaRestorer
 import eu.kanade.tachiyomi.data.backup.restore.restorers.PreferenceRestorer
 import eu.kanade.tachiyomi.data.download.DownloadCache
 import eu.kanade.tachiyomi.util.system.createFileInCacheDir
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
@@ -267,6 +268,7 @@ class BackupRestorer(
                     try {
                         extensionStoreRestorer(it)
                     } catch (e: Exception) {
+                        if (e is CancellationException) throw e
                         errors.add(Date() to "Error Adding Repo: ${it.name} : ${e.message}")
                     }
 

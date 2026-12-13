@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.util.system.createFileInCacheDir
 import eu.kanade.tachiyomi.util.system.startActivityOrToast
 import eu.kanade.tachiyomi.util.system.toShareIntent
 import eu.kanade.tachiyomi.util.system.toast
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
@@ -43,7 +44,8 @@ class CrashLogUtil(
 
             val uri = file.getUriCompat(context)
             withContext(Dispatchers.Main) { context.startActivityOrToast(uri.toShareIntent(context, "text/plain")) }
-        } catch (_: Throwable) {
+        } catch (e: Throwable) {
+            if (e is CancellationException) throw e
             withContext(Dispatchers.Main) { context.toast("Failed to get logs") }
         }
     }

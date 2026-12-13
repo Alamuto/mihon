@@ -5,6 +5,7 @@ import androidx.paging.PagingState
 import app.cash.sqldelight.Query
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOne
+import kotlinx.coroutines.CancellationException
 import kotlin.properties.Delegates
 
 @Suppress("unused")
@@ -55,6 +56,7 @@ class QueryPagingSource<RowType : Any>(
                 itemsAfter = maxOf(0L, count - (offset + loadSize)).toInt(),
             )
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             return LoadResult.Error(throwable = e)
         }
     }

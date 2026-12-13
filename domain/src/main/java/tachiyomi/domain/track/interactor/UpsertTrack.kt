@@ -1,6 +1,7 @@
 package tachiyomi.domain.track.interactor
 
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.CancellationException
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.track.model.Track
@@ -15,6 +16,7 @@ class UpsertTrack(
         try {
             trackRepository.upsert(track)
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             logcat(LogPriority.ERROR, e)
         }
     }
@@ -23,6 +25,7 @@ class UpsertTrack(
         try {
             trackRepository.upsertAll(tracks)
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             logcat(LogPriority.ERROR, e)
         }
     }

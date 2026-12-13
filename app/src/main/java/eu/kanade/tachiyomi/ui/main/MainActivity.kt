@@ -459,6 +459,7 @@ class MainActivity : BaseActivity() {
             try {
                 extensionManager.checkForUpdates()
             } catch (e: Exception) {
+                if (e is CancellationException) throw e
                 logcat(LogPriority.ERROR, e)
             }
         }

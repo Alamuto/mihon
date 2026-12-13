@@ -1,6 +1,7 @@
 package tachiyomi.domain.chapter.interactor
 
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.CancellationException
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.chapter.repository.ChapterRepository
 
@@ -13,6 +14,7 @@ class GetChapterByUrlAndMangaId(
         return try {
             chapterRepository.getChapterByUrlAndMangaId(url, sourceId)
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             null
         }
     }

@@ -976,6 +976,7 @@ class ReaderViewModel(
                     withContext(Dispatchers.Main) { notifier.onComplete(uri) }
                     SaveImageResult.Success(uri)
                 } catch (e: Throwable) {
+                    if (e is CancellationException) throw e
                     notifier.onError(e.message)
                     SaveImageResult.Error(e)
                 }
@@ -1037,6 +1038,7 @@ class ReaderViewModel(
                         SetAsCoverResult.AddToLibraryFirst
                     }
                 } catch (e: Exception) {
+                    if (e is CancellationException) throw e
                     SetAsCoverResult.Error
                 }
             }.await()

@@ -13,6 +13,7 @@ import eu.kanade.tachiyomi.data.track.hikka.dto.HKOAuth
 import eu.kanade.tachiyomi.data.track.model.TrackSearch
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 import tachiyomi.i18n.MR
 import tachiyomi.domain.track.model.Track as DomainTrack
@@ -167,8 +168,9 @@ class Hikka(
             val user = api.getCurrentUser()
             saveDisplayUsername(user.username)
             saveCredentials(user.reference, oauth.accessToken)
-        } catch (_: Throwable) {
+        } catch (e: Throwable) {
             logout()
+            if (e is CancellationException) throw e
         }
     }
 

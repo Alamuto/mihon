@@ -7,6 +7,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.TimeZone
@@ -120,6 +121,7 @@ class MangaRepositoryImpl(
             database.mangaQueries.resetViewerFlags()
             true
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             logcat(LogPriority.ERROR, e)
             false
         }
@@ -181,6 +183,7 @@ class MangaRepositoryImpl(
             partialUpdate(update)
             true
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             logcat(LogPriority.ERROR, e)
             false
         }
@@ -191,6 +194,7 @@ class MangaRepositoryImpl(
             partialUpdate(*mangaUpdates.toTypedArray())
             true
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             logcat(LogPriority.ERROR, e)
             false
         }
@@ -269,6 +273,7 @@ class MangaRepositoryImpl(
             )
             true
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             logcat(LogPriority.ERROR, e)
             false
         }

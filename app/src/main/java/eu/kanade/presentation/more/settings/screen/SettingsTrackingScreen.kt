@@ -54,6 +54,7 @@ import eu.kanade.tachiyomi.data.track.myanimelist.MyAnimeListApi
 import eu.kanade.tachiyomi.data.track.shikimori.ShikimoriApi
 import eu.kanade.tachiyomi.util.system.openInBrowser
 import eu.kanade.tachiyomi.util.system.toast
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -324,6 +325,7 @@ data object SettingsTrackingScreen : SearchableSettings {
             true
         } catch (e: Throwable) {
             tracker.logout()
+            if (e is CancellationException) throw e
             withContext(Dispatchers.Main) { context.toast(e.message.toString()) }
             false
         }

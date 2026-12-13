@@ -239,7 +239,8 @@ class MigrationListViewModel(
                 try {
                     val source = sourceManager.get(manga.source)!!
                     updateMangaFromRemote(source = source, manga = manga, updateChapters = true).getOrThrow().manga
-                } catch (_: Exception) {
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
                     null
                 }
             }

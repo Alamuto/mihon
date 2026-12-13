@@ -36,6 +36,7 @@ import eu.kanade.tachiyomi.data.backup.restore.BackupRestoreWorker
 import eu.kanade.tachiyomi.data.backup.restore.RestoreOptions
 import eu.kanade.tachiyomi.util.system.DeviceUtil
 import eu.kanade.tachiyomi.util.system.workManager
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -212,6 +213,7 @@ class RestoreBackupViewModel(
         val results = try {
             backupFileValidator.validate(uri)
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             setError(
                 error = InvalidRestore(uri, e.message.toString()),
                 canRestore = false,

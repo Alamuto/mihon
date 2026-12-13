@@ -270,7 +270,8 @@ class TrackInfoDialogHomeViewModel(
             try {
                 val matchResult = enhancedTracker.match(manga) ?: throw Exception()
                 item.tracker.register(matchResult, mangaId)
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
                 withContext(Dispatchers.Main) {
                     context.toast(MR.strings.error_no_match)
                 }
@@ -985,6 +986,7 @@ class TrackerRemoveViewModel(
             try {
                 (tracker as DeletableTracker).delete(track)
             } catch (e: Exception) {
+                if (e is CancellationException) throw e
                 logcat(LogPriority.ERROR, e) { "Failed to delete entry from service" }
             }
         }

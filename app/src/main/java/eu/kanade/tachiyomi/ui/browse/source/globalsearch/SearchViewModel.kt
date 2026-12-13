@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.source.Source
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -176,6 +177,7 @@ abstract class SearchViewModel(
                             updateItem(source, SearchItemResult.Success(titles))
                         }
                     } catch (e: Exception) {
+                        if (e is CancellationException) throw e
                         if (isActive) {
                             updateItem(source, SearchItemResult.Error(e))
                         }

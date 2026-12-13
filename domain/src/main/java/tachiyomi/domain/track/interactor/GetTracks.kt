@@ -1,6 +1,7 @@
 package tachiyomi.domain.track.interactor
 
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
@@ -16,6 +17,7 @@ class GetTracks(
         return try {
             trackRepository.getTrackById(id)
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             logcat(LogPriority.ERROR, e)
             null
         }
@@ -25,6 +27,7 @@ class GetTracks(
         return try {
             trackRepository.getTracksByMangaId(mangaId)
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             logcat(LogPriority.ERROR, e)
             emptyList()
         }

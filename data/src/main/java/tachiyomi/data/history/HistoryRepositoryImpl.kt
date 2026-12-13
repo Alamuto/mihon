@@ -7,6 +7,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
@@ -61,6 +62,7 @@ class HistoryRepositoryImpl(
         try {
             database.historyQueries.resetHistoryById(historyId)
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             logcat(LogPriority.ERROR, throwable = e)
         }
     }
@@ -69,6 +71,7 @@ class HistoryRepositoryImpl(
         try {
             database.historyQueries.resetHistoryByMangaId(mangaId)
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             logcat(LogPriority.ERROR, throwable = e)
         }
     }
@@ -78,6 +81,7 @@ class HistoryRepositoryImpl(
             database.historyQueries.removeAllHistory()
             true
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             logcat(LogPriority.ERROR, throwable = e)
             false
         }
@@ -95,6 +99,7 @@ class HistoryRepositoryImpl(
                 readDuration = historyUpdate.sessionReadDuration,
             )
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             logcat(LogPriority.ERROR, throwable = e)
         }
     }

@@ -872,6 +872,7 @@ class MangaViewModel(
             try {
                 downloadManager.deleteChapters(chapters, state.manga, state.source)
             } catch (e: Exception) {
+                if (e is CancellationException) throw e
                 logcat(LogPriority.ERROR, e)
             }
         }

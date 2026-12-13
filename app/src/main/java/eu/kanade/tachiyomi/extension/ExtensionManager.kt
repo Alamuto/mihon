@@ -13,6 +13,7 @@ import eu.kanade.tachiyomi.extension.util.ExtensionInstallReceiver
 import eu.kanade.tachiyomi.extension.util.ExtensionInstaller
 import eu.kanade.tachiyomi.extension.util.ExtensionLoader
 import eu.kanade.tachiyomi.util.system.toast
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -174,6 +175,7 @@ class ExtensionManager(
             // Newly loaded extensions have no status derived from the store index yet
             refreshStatuses()
         } catch (e: Throwable) {
+            if (e is CancellationException) throw e
             logcat(LogPriority.ERROR, e) { "Failed to load extensions" }
         } finally {
             // Release anything waiting on the extensions whether or not the load worked
@@ -188,6 +190,7 @@ class ExtensionManager(
         val extensions: List<Extension.Available> = try {
             fetchExtensions()
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             logcat(LogPriority.ERROR, e)
             withContext(Dispatchers.Main) { context.toast(MR.strings.extension_api_error) }
             return
@@ -205,6 +208,7 @@ class ExtensionManager(
             updateExtensionStores()
             fetchExtensions()
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             logcat(LogPriority.ERROR, e)
             return
         }
