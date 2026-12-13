@@ -112,7 +112,7 @@ private fun ExtensionStoresListItem(
                 IconButton(onClick = onOpenDiscord) {
                     Icon(
                         imageVector = SimpleIcons.Discord,
-                        contentDescription = null,
+                        contentDescription = stringResource(MR.strings.discord),
                     )
                 }
             }

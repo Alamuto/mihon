@@ -55,7 +55,10 @@ fun GlobalSearchResultItem(
                 Text(text = subtitle)
             }
             IconButton(onClick = onClick) {
-                Icon(imageVector = MaterialSymbols.AutoMirroredRounded.ArrowForward, contentDescription = null)
+                Icon(
+                    imageVector = MaterialSymbols.AutoMirroredRounded.ArrowForward,
+                    contentDescription = stringResource(MR.strings.browse),
+                )
             }
         }
         content()

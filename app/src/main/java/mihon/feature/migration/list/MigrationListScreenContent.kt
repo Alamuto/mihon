@@ -329,7 +329,7 @@ private fun MigrationListItemAction(
                 IconButton(onClick = onSkip) {
                     Icon(
                         imageVector = MaterialSymbols.Rounded.Close,
-                        contentDescription = null,
+                        contentDescription = stringResource(MR.strings.migrationListScreen_skipActionLabel),
                     )
                 }
             }

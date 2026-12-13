@@ -113,7 +113,7 @@ fun TrackerSearch(
                         IconButton(onClick = onDismissRequest) {
                             Icon(
                                 imageVector = MaterialSymbols.AutoMirroredRounded.ArrowBack,
-                                contentDescription = null,
+                                contentDescription = stringResource(MR.strings.action_bar_up_description),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }

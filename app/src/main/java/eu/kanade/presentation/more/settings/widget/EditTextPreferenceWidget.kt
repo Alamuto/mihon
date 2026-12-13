@@ -59,7 +59,10 @@ fun EditTextPreferenceWidget(
                             Icon(imageVector = MaterialSymbols.RoundedFilled.Error, contentDescription = null)
                         } else {
                             IconButton(onClick = { textFieldState.clearText() }) {
-                                Icon(imageVector = MaterialSymbols.RoundedFilled.Cancel, contentDescription = null)
+                                Icon(
+                                    imageVector = MaterialSymbols.RoundedFilled.Cancel,
+                                    contentDescription = stringResource(MR.strings.action_clear),
+                                )
                             }
                         }
                     },
