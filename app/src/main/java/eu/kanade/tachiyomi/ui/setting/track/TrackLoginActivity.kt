@@ -41,7 +41,7 @@ class TrackLoginActivity : BaseOAuthLoginActivity() {
                 "bangumi-auth" -> handleBangumi(data["code"])
                 "mangabaka-auth" -> handleMangaBaka(data["code"], data["state"])
                 "myanimelist-auth" -> handleMyAnimeList(data["code"])
-                "shikimori-auth" -> handleShikimori(data["code"])
+                "shikimori-auth" -> handleShikimori(data["code"], data["state"])
                 "hikka-auth" -> handleHikka(data["reference"])
             }
             returnToSettings()
@@ -101,8 +101,16 @@ class TrackLoginActivity : BaseOAuthLoginActivity() {
         }
     }
 
-    private suspend fun handleShikimori(code: String?) {
+    private suspend fun handleShikimori(code: String?, state: String?) {
+        if (state == null) {
+            logcat(LogPriority.WARN) { "Did not receive state parameter from Shikimori OAuth" }
+            return
+        }
         if (code != null) {
+            if (!trackerManager.shikimori.verifyOAuthState(state)) {
+                logcat(LogPriority.WARN) { "Received wrong OAuth state back from Shikimori" }
+                return
+            }
             trackerManager.shikimori.login(code)
         }
     }
