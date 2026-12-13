@@ -3,8 +3,8 @@ package mihon.core.archive
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.parser.Parser
+import java.io.ByteArrayOutputStream
 import java.io.Closeable
-import java.io.File
 import java.io.InputStream
 
 /**
@@ -103,23 +103,8 @@ class EpubReader(private val reader: ArchiveReader) : Closeable by reader {
         }
     }
 
-    /**
-     * Resolves a zip path from base and relative components and a path separator.
-     */
     private fun resolveZipPath(basePath: String, relativePath: String): String {
-        if (relativePath.startsWith(pathSeparator)) {
-            // Path is absolute, so return as-is.
-            return relativePath
-        }
-
-        var fixedBasePath = basePath.replace(pathSeparator, File.separator)
-        if (!fixedBasePath.startsWith(File.separator)) {
-            fixedBasePath = "${File.separator}$fixedBasePath"
-        }
-
-        val fixedRelativePath = relativePath.replace(pathSeparator, File.separator)
-        val resolvedPath = File(fixedBasePath, fixedRelativePath).canonicalPath
-        return resolvedPath.replace(File.separator, pathSeparator).substring(1)
+        return resolveZipPath(basePath, relativePath, pathSeparator)
     }
 
     /**
@@ -133,4 +118,49 @@ class EpubReader(private val reader: ArchiveReader) : Closeable by reader {
             ""
         }
     }
+}
+
+/**
+ * Resolves [relativePath], a link from an epub document, against [basePath] into the name of a zip entry whose
+ * directories are split by [separator].
+ */
+internal fun resolveZipPath(basePath: String, relativePath: String, separator: String): String {
+    // Links are URIs, so they can carry a fragment and percent-encoded characters and always use "/"
+    val path = decodePercentEncoding(relativePath.substringBefore('#'))
+    val isAbsolute = path.startsWith("/") || path.startsWith(separator)
+
+    val segments = if (isAbsolute) mutableListOf() else basePath.splitPath(separator).toMutableList()
+    path.splitPath(separator).forEach { segment ->
+        when (segment) {
+            "." -> Unit
+            ".." -> segments.removeLastOrNull()
+            else -> segments.add(segment)
+        }
+    }
+    return segments.joinToString(separator)
+}
+
+private fun String.splitPath(separator: String): List<String> {
+    return split("/", separator).filter { it.isNotEmpty() }
+}
+
+private fun decodePercentEncoding(value: String): String {
+    if ('%' !in value) return value
+
+    val bytes = ByteArrayOutputStream()
+    var index = 0
+    while (index < value.length) {
+        val char = value[index]
+        val highDigit = value.getOrNull(index + 1)?.digitToIntOrNull(16)
+        val lowDigit = value.getOrNull(index + 2)?.digitToIntOrNull(16)
+        val decodedByte = if (char == '%' && highDigit != null && lowDigit != null) highDigit * 16 + lowDigit else null
+        if (decodedByte != null) {
+            bytes.write(decodedByte)
+            index += 3
+        } else {
+            bytes.write(char.toString().toByteArray(Charsets.UTF_8))
+            index += 1
+        }
+    }
+    return bytes.toString(Charsets.UTF_8.name())
 }
