@@ -35,6 +35,8 @@ kotlin {
 }
 
 dependencies {
+    lintChecks(projects.lintRules)
+
     implementation(projects.sourceApi)
     implementation(projects.domain)
     implementation(projects.core.common)

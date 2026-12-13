@@ -14,6 +14,8 @@ android {
 }
 
 dependencies {
+    lintChecks(projects.lintRules)
+
     implementation(projects.core.common)
 
     implementation(libs.kotlinx.serialization.json)

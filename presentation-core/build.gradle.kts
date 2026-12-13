@@ -24,6 +24,8 @@ kotlin {
 }
 
 dependencies {
+    lintChecks(projects.lintRules)
+
     api(projects.core.common)
     api(projects.i18n)
     implementation(projects.icons.materialSymbols)

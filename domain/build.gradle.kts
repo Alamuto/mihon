@@ -17,6 +17,8 @@ kotlin {
 }
 
 dependencies {
+    lintChecks(projects.lintRules)
+
     implementation(projects.sourceApi)
     implementation(projects.core.common)
     implementation(projects.core.metro)

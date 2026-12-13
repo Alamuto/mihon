@@ -20,6 +20,8 @@ kotlin {
 }
 
 dependencies {
+    lintChecks(projects.lintRules)
+
     implementation(projects.core.metro)
     implementation(projects.i18n)
 

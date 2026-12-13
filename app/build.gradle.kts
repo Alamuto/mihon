@@ -200,6 +200,8 @@ baselineProfile {
 }
 
 dependencies {
+    lintChecks(projects.lintRules)
+
     baselineProfile(projects.baselineProfile)
 
     implementation(projects.i18n)

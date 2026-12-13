@@ -21,6 +21,8 @@ android {
 }
 
 dependencies {
+    lintChecks(projects.lintRules)
+
     implementation(projects.core.common)
 
     if (Config.includeTelemetry) {

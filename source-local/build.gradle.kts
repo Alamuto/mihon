@@ -16,6 +16,8 @@ kotlin {
 }
 
 dependencies {
+    lintChecks(projects.lintRules)
+
     implementation(projects.sourceApi)
     implementation(projects.i18n)
 

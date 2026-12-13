@@ -10,6 +10,8 @@ android {
 }
 
 dependencies {
+    lintChecks(projects.lintRules)
+
     implementation(libs.jsoup)
     implementation(libs.archive)
     implementation(libs.unifile)
