@@ -53,7 +53,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Load ahead only in the chapter being read so it loads sooner, and download an adjacent chapter's pages only near it ([@AntsyLich](https://github.com/AntsyLich))
 - Scroll smoothly with the mouse wheel in long strip, instead of jumping with each notch ([@AntsyLich](https://github.com/AntsyLich))
 - Scroll smoothly with the volume and arrow keys in long strip, and keep scrolling while one is held ([@AntsyLich](https://github.com/AntsyLich))
-- Let screen readers name the buttons for clearing text, going back, skipping a migration, browsing a source from global search and opening an extension store's Discord ([@Alamuto](https://github.com/Alamuto))
+- Let screen readers name the buttons for clearing text, going back, skipping a migration, browsing a source from global search, opening an extension store's Discord and opening a migration entry's menu ([@Alamuto](https://github.com/Alamuto))
 - Explain timeouts, failed connections and damaged images in plain words instead of showing technical error names ([@Alamuto](https://github.com/Alamuto))
 
 ### Removed

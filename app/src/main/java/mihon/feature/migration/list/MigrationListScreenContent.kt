@@ -337,7 +337,7 @@ private fun MigrationListItemAction(
                 IconButton(onClick = { menuExpanded = true }) {
                     Icon(
                         imageVector = MaterialSymbols.Rounded.MoreVert,
-                        contentDescription = null,
+                        contentDescription = stringResource(MR.strings.action_menu_overflow_description),
                     )
                 }
                 DropdownMenu(
