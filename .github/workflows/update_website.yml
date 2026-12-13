@@ -7,6 +7,9 @@ on:
       - deleted
       - edited
 
+# Only the bot token is used
+permissions: {}
+
 jobs:
   update_website:
     runs-on: 'ubuntu-26.04'

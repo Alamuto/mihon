@@ -7,6 +7,9 @@ on:
 env:
   MIHON_GITHUB_RELEASE: true
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -130,6 +133,9 @@ jobs:
     name: Create GitHub Release
     runs-on: ubuntu-26.04
     needs: [get_tag, build, build_foss]
+    # The release itself is created with the bot token; this token only deletes the build artifacts
+    permissions:
+      actions: write
 
     steps:
       - name: Download all artifacts
