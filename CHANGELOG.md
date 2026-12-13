@@ -67,6 +67,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Show the actual error for a damaged wide page instead of a confusing one when splitting or rotating it ([@Alamuto](https://github.com/Alamuto))
 - Fix missing pages in local EPUB files whose image names contain spaces or other special characters ([@Alamuto](https://github.com/Alamuto))
 - Read the date of local EPUB chapters written without a time or with a time in UTC ([@Alamuto](https://github.com/Alamuto))
+- Mark a downloaded page as failed when the source sends an error page instead of the image, rather than saving a broken page ([@Alamuto](https://github.com/Alamuto))
 - Fix extension settings showing duplicate entries after the app is restored from the background ([@AntsyLich](https://github.com/AntsyLich))
 - Fix online pages sometimes never loading after jumping away and back while they downloaded ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))
 - Fix online chapters downloading from their first page instead of the page they open on ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))

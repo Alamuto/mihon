@@ -66,6 +66,7 @@ import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.track.interactor.GetTracks
 import tachiyomi.i18n.MR
+import java.io.IOException
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration.Companion.seconds
@@ -598,7 +599,11 @@ class Downloader(
                         // Otherwise, start from scratch and overwrite the file.
                         stream = file.openOutputStream(it.code == 206),
                     )
-                    val extension = getImageExtension(it, file)
+                    val extension = getImageExtension(it, file) ?: run {
+                        // A retry would resume by appending to it
+                        file.delete()
+                        throw IOException(context.stringResource(MR.strings.download_page_not_image))
+                    }
                     file.renameTo("$filename.$extension")
                 }
             } catch (e: HttpException) {
@@ -645,14 +650,15 @@ class Downloader(
     }
 
     /**
-     * Returns the extension of the downloaded image from the network response, or if it's null,
-     * analyze the file. If everything fails, assume it's a jpg.
+     * Returns the extension of the downloaded image from the network response, or if it doesn't name an image,
+     * from the file's content. Returns null when neither shows an image, like an error page sent as a success.
      *
      * @param response the network response of the image.
      * @param file the file where the image is already downloaded.
      */
-    private fun getImageExtension(response: Response, file: UniFile): String {
+    private fun getImageExtension(response: Response, file: UniFile): String? {
         val mime = response.body.contentType()?.run { if (type == "image") "image/$subtype" else null }
+            ?: return ImageUtil.findImageType { file.openInputStream() }?.extension
         return ImageUtil.getExtensionFromMimeType(mime) { file.openInputStream() }
     }
 
