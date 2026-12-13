@@ -23,6 +23,13 @@ Before you start, please note that the ability to use following technologies is 
 
 - [Android Studio](https://developer.android.com/studio)
 - Emulator or phone with developer options enabled to test changes.
+- JDK 21 (the version CI uses is in [`.github/.java-version`](.github/.java-version)).
+
+### Building
+
+- `./gradlew assembleDebug` builds a debug APK, installed as a separate app (`app.mihon.dev`) next to the regular one.
+- `./gradlew spotlessApply` formats the code.
+- `./gradlew check` runs the formatting check, lint and tests. Run it before opening a pull request.
 
 ## Getting help
 
