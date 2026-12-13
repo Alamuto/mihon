@@ -1056,6 +1056,9 @@
     <string name="exception_http">HTTP %d, check website in WebView</string>
     <string name="exception_offline">No Internet connection</string>
     <string name="exception_unknown_host">Couldn\'t reach %s</string>
+    <string name="exception_timeout">The website took too long to answer</string>
+    <string name="exception_connect">Couldn\'t connect to the website</string>
+    <string name="exception_image_damaged">The image is damaged or in a format that can\'t be shown</string>
 
     <!-- Notes screen -->
     <string name="notes_placeholder">Enjoyed the part where…</string>

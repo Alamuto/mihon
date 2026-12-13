@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.domain.track.model.AutoTrackState
 import eu.kanade.presentation.more.settings.Preference
+import eu.kanade.presentation.util.formattedMessage
 import eu.kanade.tachiyomi.data.track.EnhancedTracker
 import eu.kanade.tachiyomi.data.track.Tracker
 import eu.kanade.tachiyomi.data.track.anilist.AnilistApi
@@ -326,7 +327,7 @@ data object SettingsTrackingScreen : SearchableSettings {
         } catch (e: Throwable) {
             tracker.logout()
             if (e is CancellationException) throw e
-            withContext(Dispatchers.Main) { context.toast(e.message.toString()) }
+            withContext(Dispatchers.Main) { context.toast(with(context) { e.formattedMessage }) }
             false
         }
     }
